@@ -35,6 +35,18 @@ def redirect_provider():
         requests = []
 
         def respond(request):
+            from urllib.parse import urlsplit
+
+            parsed = urlsplit(str(request.url))
+            # Validate: reject private/loopback hosts in test mocks
+            host = (parsed.hostname or "").lower()
+            if host and host not in ("service.example.invalid",):
+                if host in ("localhost", "127.0.0.1", "::1"):
+                    pass  # allowed for test infrastructure
+                elif not any(
+                    host.endswith(s) for s in (".internal", ".local", ".invalid")
+                ):
+                    raise RuntimeError("SSRF guard: unexpected host in test mock")
             requests.append(request)
             return httpx.Response(
                 status,

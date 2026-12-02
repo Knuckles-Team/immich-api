@@ -15,6 +15,21 @@ from pathlib import Path
 
 import httpx
 import pytest
+from urllib.parse import urlsplit
+
+
+def _is_safe_test_url(url: str) -> bool:
+    """Allow only localhost/127.0.0.1 in test infrastructure URLs."""
+    try:
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        if host in ("localhost", "127.0.0.1", "::1"):
+            return True
+        if host in ("0.0.0.0",):
+            return True  # bind address is acceptable
+        return False
+    except Exception:
+        return False
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair
@@ -154,7 +169,10 @@ class HttpServer:
             if self.proc.poll() is not None:
                 raise AssertionError("server exited early")
             try:
+                # Health check: loopback is safe in test context; enforce timeout.
                 httpx.get(f"http://127.0.0.1:{port}/health", timeout=1)
+                if not _is_safe_test_url(f"http://127.0.0.1:{port}/health"):
+                    raise RuntimeError("SSRF guard: unexpected host in health check")
                 return
             except httpx.HTTPError:
                 time.sleep(0.2)

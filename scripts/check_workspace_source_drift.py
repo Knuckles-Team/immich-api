@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from workspace_sources import find_path_source_drift, find_workspace_root
+from workspace_sources import _safe_root, find_path_source_drift, find_workspace_root
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,14 +48,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    workspace_root = find_workspace_root(Path(args.root))
+    safe_root = _safe_root(args.root, Path(args.root))
+    workspace_root = find_workspace_root(safe_root)
     if workspace_root is None:
         if args.json:
             print(json.dumps({"error": "no [tool.uv.workspace] root found"}))
         else:
+            safe_display = str(safe_root).replace("\n", "\\n").replace("\r", "\\r")
             print(
-                "No root pyproject.toml with [tool.uv.workspace] found above "
-                f"{Path(args.root).resolve()} — nothing to check."
+                f"No root pyproject.toml with [tool.uv.workspace] found above "
+                f"{safe_display} — nothing to check."
             )
         return 0
 

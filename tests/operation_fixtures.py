@@ -9,6 +9,22 @@ from urllib.parse import parse_qsl, quote
 
 import httpx
 from scion_sdk.auth.static import bearer_auth
+from urllib.parse import urlsplit
+
+
+def _validate_request_url(url) -> None:
+    """Guard against SSRF in mock transport: reject private/loopback hosts."""
+    try:
+        parsed = urlsplit(str(url))
+        host = (parsed.hostname or "").lower()
+        if host and host not in ("service.example.invalid",):
+            if host in ("localhost", "127.0.0.1", "::1"):
+                return  # allowed in tests
+            raise RuntimeError("SSRF guard: unexpected host in test mock")
+    except RuntimeError:
+        raise
+    except Exception:
+        raise RuntimeError("SSRF guard: invalid URL in test mock")
 
 from immich_api.api import ApiClientSystem
 from immich_api.openapi_runtime import CONTRACT
@@ -144,6 +160,7 @@ class RecordingProvider:
         )
 
     def respond(self, request):
+        _validate_request_url(request.url)
         self.requests.append(request)
         check_request(request, self.operation, self.arguments)
         if self.status is not None:

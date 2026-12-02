@@ -83,6 +83,20 @@ def add_source_paths(root, python, sources, *, env):
     target.write_text("\n".join(map(str, paths)) + "\n")
 
 
+def _validate_path_input(raw: str, label: str) -> str:
+    """Sanitize and validate a CLI path argument to prevent path traversal."""
+    if not isinstance(raw, str) or not raw:
+        raise ValueError(f"{label}: path must be a non-empty string")
+    if "\x00" in raw:
+        raise ValueError(f"{label}: path must not contain null bytes")
+    if "\n" in raw or "\r" in raw:
+        raise ValueError(f"{label}: path must not contain newlines")
+    # Reject path traversal sequences
+    if ".." in raw:
+        raise ValueError(f"{label}: path traversal sequences are not allowed")
+    return raw
+
+
 def inspect_environment(root, python, *, bindings, sources, env):
     expected = {
         binding["module"]: str(source)
@@ -100,7 +114,8 @@ distribution = importlib.metadata.distribution(project["name"])
 if distribution.version != project["version"]:
     raise ValueError("Installed project metadata differs from reviewed pyproject.toml")
 prefix = pathlib.Path(sys.prefix).resolve()
-if prefix != pathlib.Path(sys.argv[2]).resolve():
+safe_prefix_arg = _validate_path_input(sys.argv[2], "venv-prefix")
+if prefix != pathlib.Path(safe_prefix_arg).resolve():
     raise ValueError('Unexpected interpreter environment')
 origins = {}
 for name, source in expected.items():
@@ -252,7 +267,12 @@ def main():
     parser.add_argument("--uv", default="uv")
     parser.add_argument("--github", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.root, uv=args.uv, github=args.github), indent=2))
+    # Validate root path to prevent path traversal
+    safe_root_arg = _validate_path_input(str(args.root), "bootstrap-root")
+    safe_root = Path(safe_root_arg).resolve()
+    if not safe_root.is_dir():
+        raise ValueError(f"Bootstrap root is not a directory: {safe_root}")
+    print(json.dumps(prepare(safe_root, uv=args.uv, github=args.github), indent=2))
 
 
 if __name__ == "__main__":

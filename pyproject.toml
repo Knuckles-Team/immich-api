@@ -89,3 +89,6 @@ ignore_names = ["request", "config"]
 
 [tool.pipelines_hooks.stdout_writes]
 served_paths = ["immich_api"]
+
+[tool.uv.sources]
+immich-api = { workspace = true }
