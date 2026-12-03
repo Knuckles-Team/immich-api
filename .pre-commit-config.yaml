@@ -11,9 +11,6 @@ repos:
   # Use the reviewed, already-provisioned toolchain; hooks never install it.
   - id: scanner-versions
   - id: complexity
-    # Approved upstream bytes are verified before the shared per-file gate runs.
-    entry: python scripts/upstream_evidence.py
-    stages: [pre-commit, pre-push]
   - id: kiss-staged
   - id: dupehound-changed
   - id: kiss-census
@@ -58,6 +55,14 @@ repos:
 
 - repo: local
   hooks:
+  # Approved upstream bytes are verified in the index and the working tree.
+  - id: upstream-evidence
+    name: Pinned upstream evidence is unchanged
+    entry: python scripts/upstream_evidence.py
+    language: system
+    pass_filenames: false
+    always_run: true
+    stages: [pre-commit, pre-push]
   - id: connector-sdk-contract
     name: SDK connector dependency and import contract
     entry: python scripts/check_connector_contract.py . --package immich_api

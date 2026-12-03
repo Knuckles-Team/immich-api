@@ -1,14 +1,12 @@
-"""Apply the approved exception to four exact, immutable upstream artifacts.
+"""Verify four exact, immutable upstream artifacts in the index and the working tree.
 
-The shared @main hook environment still supplies the scanner, thresholds,
-index reader, before/after comparison and finding renderer. Only two pinned
-TypeScript evidence files are removed from its staged complexity inventory.
-All four pins are checked in both the index and working tree on both hook stages.
+The shared ``complexity`` hook owns the scanner, the thresholds and the census; this
+script only refuses a pinned upstream evidence file whose bytes changed.
 """
 
 import hashlib
+import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 PINS = {
@@ -17,8 +15,7 @@ PINS = {
     "api-spec/provider-source/server/src/services/auth.service.ts": "58c8a233f7637785d2d0b1c10c16e75097041310167badebea5134d149526dd1",
     "api-spec/provider-source/server/src/utils/misc.ts": "55f456af4c6cbd12615e48588c92dd974aa0a721ccb321b5320bca6ab810c4ba",
 }
-COMPLEXITY_EXEMPT = frozenset(path for path in PINS if path.endswith(".ts"))
-EOF_EXEMPT = frozenset(PINS) - COMPLEXITY_EXEMPT
+EOF_EXEMPT = frozenset(path for path in PINS if not path.endswith(".ts"))
 
 
 def verify_bytes(relative, content):
@@ -36,47 +33,28 @@ def verify_pins(root, read_index):
         verify_bytes(relative, read_index(relative))
 
 
-def selected_paths(paths, supported_suffixes):
-    return [
-        path
-        for path in paths
-        if path not in COMPLEXITY_EXEMPT
-        and Path(path).suffix.lower() in supported_suffixes
-    ]
-
-
 def index_bytes(root, relative):
-    from pipelines_hooks.core.gitenv import blob_text
-
-    value = blob_text(root, f":{relative}")
-    return None if value is None else value.encode("utf-8")
+    result = subprocess.run(
+        ["git", "show", f":{relative}"], cwd=root, capture_output=True, check=False
+    )
+    return result.stdout if result.returncode == 0 else None
 
 
 def main():
-    from pipelines_hooks.complexity import cccc
-    from pipelines_hooks.complexity.staged import ADVICE, check_file
-    from pipelines_hooks.core.gitenv import repo_root, staged_paths
-    from pipelines_hooks.core.tools import verified
-
-    root = repo_root(Path.cwd())
-    verify_pins(root, lambda relative: index_bytes(root, relative))
-    files = selected_paths(staged_paths(root), cccc.SUPPORTED_SUFFIXES)
-    executable = verified("cccc")
-    print(
-        f"Pinned evidence verified; shared complexity scans {len(files)} staged files.",
-        file=sys.stderr,
+    root = Path(
+        subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
     )
-    with tempfile.TemporaryDirectory(prefix="immich-evidence-complexity-") as raw:
-        findings = [
-            finding
-            for relative in files
-            for finding in check_file(
-                root, relative, executable=executable, scratch=Path(raw)
-            )
-        ]
-    if findings:
-        print(ADVICE, file=sys.stderr)
-    return int(bool(findings))
+    try:
+        verify_pins(root, lambda relative: index_bytes(root, relative))
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
