@@ -64,26 +64,11 @@ def test_symlink_cannot_replace_pinned_file(pinned_tree):
         evidence.verify_pins(root, index.get)
 
 
-def test_only_exact_two_complexity_paths_are_removed():
-    assert evidence.COMPLEXITY_EXEMPT == {
-        "api-spec/provider-source/server/src/services/auth.service.ts",
-        "api-spec/provider-source/server/src/utils/misc.ts",
-    }
+def test_only_exact_two_eof_paths_are_exempt():
     assert evidence.EOF_EXEMPT == {
         "api-spec/immich.openapi.json",
         "api-spec/provider-source/LICENSE",
     }
-    protected = [
-        "immich_api/openapi_runtime.py",
-        "scripts/measure_operation_parity.py",
-        "scripts/upstream_evidence.py",
-        "tests/test_upstream_evidence.py",
-        "api-spec/provider-source/server/src/services/new.service.ts",
-        "api-spec/provider-source/server/src/services/auth.service.ts.copy.ts",
-        "prefix/api-spec/provider-source/server/src/services/auth.service.ts",
-    ]
-    paths = [*evidence.COMPLEXITY_EXEMPT, *protected]
-    assert evidence.selected_paths(paths, {".py", ".ts"}) == protected
 
 
 def test_hook_policy_preserves_main_security_and_exact_eof_scope():
@@ -95,11 +80,12 @@ def test_hook_policy_preserves_main_security_and_exact_eof_scope():
     assert "exclude" not in pipeline
     hooks = {hook["id"]: hook for hook in pipeline["hooks"]}
     assert hooks["security-sanitizer"] == {"id": "security-sanitizer"}
-    assert hooks["complexity-staged"] == {
-        "id": "complexity-staged",
-        "entry": "python scripts/upstream_evidence.py",
-        "stages": ["pre-commit", "pre-push"],
-    }
+    assert hooks["complexity"] == {"id": "complexity"}
+    assert "[tool.complexity]\ncensus = true" in (ROOT / "pyproject.toml").read_text()
+    local = next(
+        h for h in repositories["local"]["hooks"] if h["id"] == "upstream-evidence"
+    )
+    assert local["entry"] == "python scripts/upstream_evidence.py"
     formatting = repositories["https://github.com/pre-commit/pre-commit-hooks"]
     eof = next(
         hook for hook in formatting["hooks"] if hook["id"] == "end-of-file-fixer"
@@ -111,7 +97,7 @@ def test_hook_policy_preserves_main_security_and_exact_eof_scope():
         assert not pattern.search(relative + ".copy")
         assert not pattern.search(relative + "\n")
     for relative in [
-        *evidence.COMPLEXITY_EXEMPT,
+        "api-spec/provider-source/server/src/utils/misc.ts",
         "immich_api/openapi_runtime.py",
         "scripts/upstream_evidence.py",
     ]:

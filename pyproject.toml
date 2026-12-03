@@ -59,6 +59,9 @@ check_untyped_defs = true
 # Shared public documentation contract.  The hook is pinned below in
 # .pre-commit-config.yaml; these values identify this generated repository and
 # keep its README/AGENTS surface deterministic without network access.
+[tool.complexity]
+census = true
+
 [tool.pipelines_hooks]
 packages = ["immich_api"]
 
