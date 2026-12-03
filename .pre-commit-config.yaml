@@ -10,14 +10,12 @@ repos:
   # Native scanner versions and policy belong to the shared source.
   # Use the reviewed, already-provisioned toolchain; hooks never install it.
   - id: scanner-versions
-  - id: complexity-staged
+  - id: complexity
     # Approved upstream bytes are verified before the shared per-file gate runs.
     entry: python scripts/upstream_evidence.py
     stages: [pre-commit, pre-push]
   - id: kiss-staged
   - id: dupehound-changed
-  - id: complexity-census
-    stages: [pre-push]
   - id: kiss-census
     stages: [pre-push]
   - id: public-surface
