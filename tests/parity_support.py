@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fastmcp import Client
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from immich_api.mcp_server import build_server
 from immich_api.openapi_runtime import CONTRACT
@@ -93,6 +94,7 @@ class DiscoveredClient:
         self._pending = set()
 
     async def call_tool(self, name, arguments, **options):
+        options.setdefault("meta", {APPROVAL_META_KEY: "approval:1"})
         task = asyncio.create_task(
             self.native.call_tool(
                 "call_tool", {"name": name, "arguments": arguments}, **options

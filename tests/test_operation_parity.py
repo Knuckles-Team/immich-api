@@ -415,9 +415,15 @@ async def test_invalid_confirmation_prevents_dispatch(
     before = len(state["confirmations"])
     state["response"] = response
     try:
-        result = await client.call_tool("faces_operations", provider.arguments)
-        assert not result.is_error
-        assert result.structured_content["cancelled"] is True
+        try:
+            result = await client.call_tool("faces_operations", provider.arguments)
+        except MCPError:
+            # A response outside the confirmation schema is refused at the
+            # protocol layer before it can reach the tool.
+            result = None
+        if result is not None:
+            assert not result.is_error
+            assert result.structured_content["cancelled"] is True
         assert not provider.requests
         assert len(state["confirmations"]) == before + 1
     finally:

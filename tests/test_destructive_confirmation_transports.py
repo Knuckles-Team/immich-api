@@ -18,6 +18,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 from tests.operation_fixtures import CASES
 
@@ -28,6 +29,7 @@ pytestmark = [
 
 ISSUER = "https://idp.example.invalid/realms/homelab"
 AUDIENCE = "agent-services"
+APPROVED = {APPROVAL_META_KEY: "approval:1"}
 ACTION = "createAlbum"
 CASE = CASES[ACTION]
 CALL_TIMEOUT = 60
@@ -196,13 +198,19 @@ async def destructive_flow(open_client, upstream, *, elicits):
     async with open_client(**kwargs) as client:
         if elicits:
             done = await client.call_tool(
-                "albums_operations", CASE["arguments"], raise_on_error=False
+                "albums_operations",
+                CASE["arguments"],
+                raise_on_error=False,
+                meta=APPROVED,
             )
             assert not done.is_error, done.content
             assert len(upstream.writes()) == 1
             return
         refused = await client.call_tool(
-            "albums_operations", CASE["arguments"], raise_on_error=False
+            "albums_operations",
+                CASE["arguments"],
+                raise_on_error=False,
+                meta=APPROVED,
         )
         assert not refused.is_error, refused.content
         assert refused.structured_content["cancelled"] is True
@@ -214,6 +222,7 @@ async def destructive_flow(open_client, upstream, *, elicits):
             "albums_operations",
             {**CASE["arguments"], "confirm": True},
             raise_on_error=False,
+            meta=APPROVED,
         )
         assert not confirmed.is_error, confirmed.content
         assert confirmed.structured_content["status"] == CASE["result"]["status"]

@@ -4,18 +4,27 @@ from __future__ import annotations
 
 import hashlib
 import re
+from pathlib import Path
 
 from medulla.generated.source_ingestion import SourceIngestionMode
 from scion_sdk.ingest import (
     ChangeSet,
+    ContractSource,
     Entity,
-    IngestBinding,
     KnowledgeIngest,
     current_ingest,
 )
 from scion_sdk.ingest.request import build_request
 
 from .album_metadata import album_graph_properties, project_album
+
+#: The local declaration the engine must have accepted: the connector's sources.
+_DECLARATION = Path(__file__).parent / "connector_sources.py"
+
+#: The contract every binding of this connector runs under; its digest is the
+#: SHA-256 of the shipped source declaration, so a changed declaration is
+#: refused (``contract_not_accepted``) until the engine accepts the new one.
+CONTRACT = ContractSource(digest=hashlib.sha256(_DECLARATION.read_bytes()).hexdigest())
 
 
 async def ingest_album_metadata(
@@ -40,9 +49,9 @@ async def ingest_album_metadata(
     if len({record["id"] for record in projected}) != len(projected):
         raise ValueError("duplicate album identity")
     scope = hashlib.sha256(source_scope.encode()).hexdigest()
-    binding = IngestBinding(
-        connector="immich",
-        stream=f"album-metadata:{scope}",
+    binding = CONTRACT.bind(
+        "immich",
+        f"album-metadata:{scope}",
         server="Immich Api",
         tool="album_metadata_sample",
         strict_schema=True,

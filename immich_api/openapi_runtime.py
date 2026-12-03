@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import regex
-from fastmcp.tools import Tool, ToolResult
+from fastmcp.tools import InputRequiredToolResult, Tool, ToolResult
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 from jsonschema.validators import extend
@@ -171,7 +171,7 @@ class OpenApiTool(Tool):
         client = self.client_factory()
         confirmation = await confirm_write(operation, arguments, client)
         if isinstance(confirmation, InputRequiredResult):
-            return confirmation
+            return InputRequiredToolResult(confirmation)
         if isinstance(confirmation, dict):
             return ToolResult(structured_content=confirmation)
         arguments = {k: v for k, v in arguments.items() if k != "confirm"}
