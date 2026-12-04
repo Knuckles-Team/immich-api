@@ -79,6 +79,7 @@ def get_client():
             ),
             allow_plaintext=setting("IMMICH_API_ALLOW_PLAINTEXT", False),
         )
+        client.pin_version = setting("IMMICH_API_PIN_SERVER_VERSION", True)
         resources.callback(client.close)
         _resources = resources.pop_all()
         _client = client

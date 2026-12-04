@@ -25,6 +25,7 @@ from .openapi_execution import confirm_write, require_origin
 from .openapi_request import body_options, parameters
 from .openapi_response import decode_body, read_body, require_response_status
 from .parity.openapi_discovery import configure_discovery
+from .version_pin import enforce_settings
 
 CONTRACT = json.loads(Path(__file__).with_name("openapi_contract.json").read_text())
 MAX_BYTES = 16 * 1024 * 1024
@@ -63,6 +64,10 @@ def validate(value, definition):
 
 class OpenApiClient:
     """Dispatch only catalogued actions; perform each HTTP request exactly once."""
+
+    #: Set by the production factory: the first data request checks the server pin.
+    pin_version = False
+    version_checked = False
 
     def __init__(
         self,
@@ -109,6 +114,7 @@ class OpenApiClient:
         if not operation["read_only"] and not self.allow_writes:
             raise PermissionError("Writes require explicit operator enablement")
         self._require_credentials(operation["security"])
+        enforce_settings(self, operation)
         path, query, headers = parameters(
             operation,
             arguments,

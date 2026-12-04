@@ -31,17 +31,22 @@ class AlbumSample(TypedDict):
 SOURCE_SHA256 = "7db8383741eeb5c5c8c87a6221cd1cdd1206c8b1190b83363c64223a00bb020b"
 
 
-def album_graph_properties(record: dict) -> dict[str, str | int | bool]:
-    """Map selected provider fields to the actual ontology predicate keys."""
-    projected = project_album(record)
+def property_targets(class_name: str) -> dict[str, str]:
+    """Map a class's provider field names to its ontology predicate keys."""
     provenance = json.loads(
         (Path(__file__).parent / "ontology/schema-provenance.json").read_text()
     )
-    targets = {
+    return {
         item["source_pointer"].rsplit("/", 1)[1]: item["property"]
         for item in provenance["properties"]
-        if item["class"] == "ImmichAlbum" and item["range"].startswith("xsd:")
+        if item["class"] == class_name and item["range"].startswith("xsd:")
     }
+
+
+def album_graph_properties(record: dict) -> dict[str, str | int | bool]:
+    """Map selected provider fields to the actual ontology predicate keys."""
+    projected = project_album(record)
+    targets = property_targets("ImmichAlbum")
     return {
         targets[field]: value
         for field, value in projected.items()

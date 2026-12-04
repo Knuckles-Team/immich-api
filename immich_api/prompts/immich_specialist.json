@@ -85,6 +85,9 @@
       "download_operations",
       "duplicates_operations",
       "faces_operations",
+      "immich_asset_tags",
+      "immich_health",
+      "immich_upgrade_digest",
       "jobs_operations",
       "libraries_operations",
       "maintenance_admin_operations",
@@ -121,6 +124,8 @@
     "immich-health"
   ],
   "tools": [
+    "immich_health",
+    "immich_upgrade_digest",
     "server_operations"
   ]
 }

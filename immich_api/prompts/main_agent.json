@@ -85,6 +85,9 @@
       "download_operations",
       "duplicates_operations",
       "faces_operations",
+      "immich_asset_tags",
+      "immich_health",
+      "immich_upgrade_digest",
       "jobs_operations",
       "libraries_operations",
       "maintenance_admin_operations",
@@ -127,6 +130,9 @@
     "album_metadata_sample",
     "api_keys_operations",
     "assets_operations",
+    "immich_asset_tags",
+    "immich_health",
+    "immich_upgrade_digest",
     "people_operations",
     "server_operations"
   ]

@@ -45,3 +45,20 @@ before invoking the runner's provisioned pre-commit and scanner tools.
 Mobile OAuth redirect responses expose the validated `location` as response data
 with status 307. The client never follows that URI. Shared API-key clients discard
 session cookies; subsequent requests retain the configured credential identity.
+
+## Pilot tools and settings
+
+`immich_health` pings the library and reports the server, pinned and schema
+versions. `immich_upgrade_digest` compares the server's published schema (read
+from `IMMICH_API_SCHEMA_PATH`) with the pinned digest and lists operation ids
+added and removed; it never changes the pin. `immich_asset_tags` returns the tags
+the library stored for an asset the caller may read, with the producer revision
+`<server version>+<IMMICH_API_CLASSIFIER_MODEL>`.
+
+The first data request of a client reads the server version and refuses with
+`SERVER_VERSION_UNPINNED` when its major or minor differs from the pin; set
+`IMMICH_API_PIN_SERVER_VERSION=false` only for a reviewed exception.
+`IMMICH_PAGE_SIZE` (1 to 1000, default 100) sets the page size of read paging and
+incremental ingest; a value outside the range refuses with `PAGE_SIZE_INVALID`.
+Incremental ingest uses the metadata search operation, which the provider models as
+a POST, so it needs a client with `IMMICH_API_ALLOW_WRITES=true`.

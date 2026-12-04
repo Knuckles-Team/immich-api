@@ -132,6 +132,7 @@ def server_env(upstream):
         IMMICH_API_BASE_URL=upstream.url,
         IMMICH_API_ALLOW_PLAINTEXT="true",
         IMMICH_API_ALLOW_WRITES="true",
+        IMMICH_API_PIN_SERVER_VERSION="false",
         IMMICH_API_AUTH_SCHEME="api_key",
         IMMICH_API_TOKEN_REF="env://IMMICH_TRANSPORT_TEST_KEY",
         IMMICH_TRANSPORT_TEST_KEY="synthetic-scoped-key",
@@ -208,9 +209,9 @@ async def destructive_flow(open_client, upstream, *, elicits):
             return
         refused = await client.call_tool(
             "albums_operations",
-                CASE["arguments"],
-                raise_on_error=False,
-                meta=APPROVED,
+            CASE["arguments"],
+            raise_on_error=False,
+            meta=APPROVED,
         )
         assert not refused.is_error, refused.content
         assert refused.structured_content["cancelled"] is True

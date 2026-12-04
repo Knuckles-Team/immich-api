@@ -63,6 +63,76 @@ CONTRACTS = (
         ),
     ),
     ToolUseContract(
+        task="immich-asset-tags",
+        steps=(
+            ToolStep(
+                tool="immich_asset_tags",
+                params=("asset_id",),
+                result=("asset_id", "producer_id", "producer_revision", "tags"),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="TAG_UNAUTHORIZED",
+                        when="the caller may not read the asset",
+                    ),
+                    Refusal(
+                        code="MODALITY_UNSUPPORTED",
+                        when="the asset is not an image",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="immich-health",
+        steps=(
+            ToolStep(
+                tool="immich_health",
+                result=("ok", "server_version", "pinned_version", "schema_digest"),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="LIBRARY_UNREACHABLE",
+                        when="the server does not answer",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="immich-upgrade-digest",
+        steps=(
+            ToolStep(
+                tool="immich_upgrade_digest",
+                result=(
+                    "result",
+                    "pinned_digest",
+                    "published_digest",
+                    "added",
+                    "removed",
+                    "added_count",
+                    "removed_count",
+                ),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="LIBRARY_UNREACHABLE",
+                        when="the server does not answer",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
         task="albums-operations",
         steps=(
             ToolStep(
@@ -980,6 +1050,9 @@ LINKS = (
             "download_operations",
             "duplicates_operations",
             "faces_operations",
+            "immich_asset_tags",
+            "immich_health",
+            "immich_upgrade_digest",
             "jobs_operations",
             "libraries_operations",
             "maintenance_admin_operations",
@@ -1028,6 +1101,9 @@ LINKS = (
             "download_operations",
             "duplicates_operations",
             "faces_operations",
+            "immich_asset_tags",
+            "immich_health",
+            "immich_upgrade_digest",
             "jobs_operations",
             "libraries_operations",
             "maintenance_admin_operations",
@@ -1067,7 +1143,10 @@ LINKS = (
     ),
     SurfaceLink(
         task="immich_asset_metadata",
-        tools=("assets_operations",),
+        tools=(
+            "assets_operations",
+            "immich_asset_tags",
+        ),
         prompts=("immich_asset_metadata",),
     ),
     SurfaceLink(
@@ -1077,7 +1156,11 @@ LINKS = (
     ),
     SurfaceLink(
         task="immich_specialist",
-        tools=("server_operations",),
+        tools=(
+            "immich_health",
+            "immich_upgrade_digest",
+            "server_operations",
+        ),
         prompts=("immich_specialist",),
     ),
     SurfaceLink(
@@ -1099,6 +1182,9 @@ LINKS = (
             "download_operations",
             "duplicates_operations",
             "faces_operations",
+            "immich_asset_tags",
+            "immich_health",
+            "immich_upgrade_digest",
             "jobs_operations",
             "libraries_operations",
             "maintenance_admin_operations",
@@ -1141,12 +1227,17 @@ LINKS = (
         tools=(
             "api_keys_operations",
             "assets_operations",
+            "immich_asset_tags",
         ),
         skills=("immich-asset-metadata",),
     ),
     SurfaceLink(
         task="immich-health",
-        tools=("server_operations",),
+        tools=(
+            "immich_health",
+            "immich_upgrade_digest",
+            "server_operations",
+        ),
         skills=("immich-health",),
     ),
     SurfaceLink(
@@ -1188,6 +1279,9 @@ ROLES = (
             "download-operations",
             "duplicates-operations",
             "faces-operations",
+            "immich-asset-tags",
+            "immich-health",
+            "immich-upgrade-digest",
             "jobs-operations",
             "libraries-operations",
             "maintenance-admin-operations",

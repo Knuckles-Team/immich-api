@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.11] - 2026-12-03
+
+### Added
+- Version-pinned client: the first data request refuses a server whose major or minor differs from the pinned schema (`SERVER_VERSION_UNPINNED`).
+- `IMMICH_PAGE_SIZE` (1 to 1000, default 100) with `PAGE_SIZE_INVALID`.
+- Read-only tools `immich_asset_tags`, `immich_health` and `immich_upgrade_digest`.
+- Incremental asset ingest by cursor with a per-asset digest, so a replay submits nothing.
+
 ## [0.2.10] - 2026-12-03
 
 ### Changed
