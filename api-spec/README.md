@@ -19,12 +19,12 @@ retain their upstream [AGPL license](provider-source/LICENSE). The independently
 reviewed disposition and citation-range notes are recorded in
 `validation/provider-evidence-review-2026-10-13.json` at the repository root.
 
-Regenerate from the exact `mcp-builder` revision recorded in
+Regenerate from the exact `connector-builder` revision recorded in
 `validation/canonical-parity-generation-2026-10-13.json`, using its
 `scripts/openapi_converter.py`:
 
 ```bash
-python "$MCP_BUILDER/scripts/openapi_converter.py" \
+python "$CONNECTOR_BUILDER/scripts/openapi_converter.py" \
   api-spec/immich.openapi.json immich_api --auth-scheme api_key \
   --provider-overlay api-spec/immich.provider-evidence.json \
   --expected-overlay-sha256 43f936578e5361b4400750ccb9e04747948eabe19baad0e78d90774c9c79c432 \
