@@ -77,7 +77,7 @@ private endpoints are never committed.
 
 Build and run from this connector checkout. Access to a separate template
 repository is not required. The canonical scaffold belongs entirely to the
-`mcp-builder` skill; future scaffolding uses its locally generated files and
+`connector-builder` skill; future scaffolding uses its locally generated files and
 ordinary repository creation. The pilot's original template commit remains
 historical provenance in [validation/scaffold-origin.json](validation/scaffold-origin.json).
 

@@ -22,7 +22,7 @@ meristem and must not become an MCP dependency.
 
 ## Setup and commands
 
-The canonical scaffold is owned entirely by the `mcp-builder` skill code.
+The canonical scaffold is owned entirely by the `connector-builder` skill code.
 Generate locally and publish through ordinary repository creation; do not require
 a separate template repository or GitHub's template-generation API. Preserve the
 pilot's historical provenance and existing repository history.
