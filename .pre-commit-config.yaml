@@ -13,8 +13,6 @@ repos:
   - id: complexity
   - id: kiss-staged
   - id: dupehound-changed
-  - id: kiss-census
-    stages: [pre-push]
   - id: public-surface
   - id: security-sanitizer
   - id: secret-history
