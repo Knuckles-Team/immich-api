@@ -22,6 +22,7 @@ def configured_client(monkeypatch):
 
 
 @pytest.mark.concept("IMMICH-001")
+@pytest.mark.spec("CONN-IMMICH-API-R001")
 def test_client_resolves_reference_and_cleans_up():
     tls = MagicMock()
     with (

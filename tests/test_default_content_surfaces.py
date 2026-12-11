@@ -44,6 +44,7 @@ async def _listings():
     return resources, prompts
 
 
+@pytest.mark.spec("CONN-IMMICH-API-CONNECTOR-CONTENT-R001.1")
 def test_default_content_surfaces() -> None:
     resources, prompts = asyncio.run(_listings())
     if list(ROOT.glob("skills/*/SKILL.md")):
