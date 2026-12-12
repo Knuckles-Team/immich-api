@@ -12,10 +12,10 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
-from urllib.parse import urlsplit
 
 
 def _is_safe_test_url(url: str) -> bool:
@@ -30,6 +30,8 @@ def _is_safe_test_url(url: str) -> bool:
         return False
     except Exception:
         return False
+
+
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair

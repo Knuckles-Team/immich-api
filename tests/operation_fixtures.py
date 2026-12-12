@@ -5,11 +5,10 @@ import json
 from email.parser import BytesParser
 from email.policy import default
 from pathlib import Path
-from urllib.parse import parse_qsl, quote
+from urllib.parse import parse_qsl, quote, urlsplit
 
 import httpx
 from scion_sdk.auth.static import bearer_auth
-from urllib.parse import urlsplit
 
 
 def _validate_request_url(url) -> None:
@@ -23,8 +22,9 @@ def _validate_request_url(url) -> None:
             raise RuntimeError("SSRF guard: unexpected host in test mock")
     except RuntimeError:
         raise
-    except Exception:
-        raise RuntimeError("SSRF guard: invalid URL in test mock")
+    except Exception as err:
+        raise RuntimeError("SSRF guard: invalid URL in test mock") from err
+
 
 from immich_api.api import ApiClientSystem
 from immich_api.openapi_runtime import CONTRACT

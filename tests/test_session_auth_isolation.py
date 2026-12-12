@@ -1,6 +1,7 @@
 """A shared provider client must never acquire a caller's login session."""
 
 import copy
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -9,7 +10,6 @@ from scion_sdk.http.client import build_http_client as sdk_http_client
 
 import immich_api.auth as auth
 import immich_api.openapi_runtime as runtime
-from urllib.parse import urlsplit
 
 
 def _validate_url_safety(url):
@@ -21,8 +21,10 @@ def _validate_url_safety(url):
             return  # allowed in tests
         if host.endswith(".internal") or host.endswith(".local"):
             raise RuntimeError("SSRF guard: private host rejected")
-    except Exception:
-        raise RuntimeError("SSRF guard: invalid URL in test mock")
+    except Exception as err:
+        raise RuntimeError("SSRF guard: invalid URL in test mock") from err
+
+
 from tests.operation_fixtures import CASES, response_for
 from tests.parity_support import DiscoveredClient, bounded_server
 

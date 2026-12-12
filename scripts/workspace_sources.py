@@ -57,8 +57,6 @@ def _safe_root(root_arg: str, start: Path) -> Path:
     Rejects absolute paths that escape the workspace, symlinks that escape,
     and any path not within the expected workspace tree.
     """
-    from urllib.parse import urlsplit
-
     if not root_arg or not isinstance(root_arg, str):
         raise ValueError("root argument must be a non-empty string")
     # Reject paths with embedded null bytes or other suspicious characters
