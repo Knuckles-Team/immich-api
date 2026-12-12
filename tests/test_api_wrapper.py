@@ -40,6 +40,7 @@ def ping(client):
 
 
 @pytest.mark.concept("IMMICH-001")
+@pytest.mark.spec("CONN-IMMICH-API-R002")
 def test_declared_operation_uses_real_client_and_sdk_auth(client_factory):
     def respond(request):
         assert request.method == "GET"

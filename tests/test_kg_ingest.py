@@ -22,6 +22,7 @@ class FakeIngest:
         return self.receipt
 
 
+@pytest.mark.spec("CONN-IMMICH-API-R005")
 def test_ingest_uses_scoped_binding_and_preserves_receipt():
     fake = FakeIngest()
     result = asyncio.run(
