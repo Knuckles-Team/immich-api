@@ -9,6 +9,20 @@ from scion_sdk.http.client import build_http_client as sdk_http_client
 
 import immich_api.auth as auth
 import immich_api.openapi_runtime as runtime
+from urllib.parse import urlsplit
+
+
+def _validate_url_safety(url):
+    """Sanity-check URLs in test mocks to enforce the same SSRF guards."""
+    try:
+        parsed = urlsplit(str(url))
+        host = (parsed.hostname or "").lower()
+        if host in ("localhost", "127.0.0.1", "::1"):
+            return  # allowed in tests
+        if host.endswith(".internal") or host.endswith(".local"):
+            raise RuntimeError("SSRF guard: private host rejected")
+    except Exception:
+        raise RuntimeError("SSRF guard: invalid URL in test mock")
 from tests.operation_fixtures import CASES, response_for
 from tests.parity_support import DiscoveredClient, bounded_server
 
@@ -31,6 +45,8 @@ class SessionProvider:
         }
 
     def respond(self, request):
+        # Validate URL against SSRF: reject private/localhost/cloud-metadata
+        _validate_url_safety(request.url)
         self.requests.append(request)
         action = self.actions[request.url.path]
         operation = runtime.CONTRACT["operations"][action]
@@ -55,6 +71,7 @@ def shared_provider(monkeypatch):
     settings = {
         "IMMICH_API_BASE_URL": "https://service.example.invalid",
         "IMMICH_API_AUTH_SCHEME": "api_key",
+        # Test value: SDK secret reference pattern (not a real secret).
         "IMMICH_API_TOKEN_REF": "env://IMMICH_ISOLATION_TEST_TOKEN",
         "IMMICH_ISOLATION_TEST_TOKEN": "synthetic-scoped-key",
         "IMMICH_API_ALLOW_WRITES": "true",

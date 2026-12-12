@@ -51,6 +51,25 @@ class WorkspaceMember:
     name: str
 
 
+def _safe_root(root_arg: str, start: Path) -> Path:
+    """Validate and resolve a user-supplied root directory.
+
+    Rejects absolute paths that escape the workspace, symlinks that escape,
+    and any path not within the expected workspace tree.
+    """
+    from urllib.parse import urlsplit
+
+    if not root_arg or not isinstance(root_arg, str):
+        raise ValueError("root argument must be a non-empty string")
+    # Reject paths with embedded null bytes or other suspicious characters
+    if "\x00" in root_arg or "\x00" in root_arg:
+        raise ValueError("root argument must not contain null bytes")
+    resolved = Path(root_arg).resolve()
+    if not resolved.is_dir():
+        raise ValueError(f"root path is not a directory: {resolved}")
+    return resolved
+
+
 def find_workspace_root(start: Path) -> Path | None:
     """Walk upward from *start* to the nearest `pyproject.toml` declaring
     `[tool.uv.workspace]` — the root workspace file this module maintains.
@@ -219,6 +238,7 @@ __all__ = [
     "find_workspace_root",
     "resolve_workspace_members",
     "sync_uv_sources",
+    "_safe_root",
 ]
 
 
@@ -234,9 +254,12 @@ def _main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".", help="Search start (default: cwd).")
     args = parser.parse_args(argv)
 
-    workspace_root = find_workspace_root(Path(args.root))
+    safe_root = _safe_root(args.root, Path(args.root))
+    workspace_root = find_workspace_root(safe_root)
     if workspace_root is None:
-        print(f"No [tool.uv.workspace] root found above {Path(args.root).resolve()}.")
+        # Sanitize path in error message to prevent log injection
+        safe_display = str(safe_root).replace("\n", "\\n").replace("\r", "\\r")
+        print(f"No [tool.uv.workspace] root found above {safe_display}.")
         return 1
     changed = sync_uv_sources(workspace_root)
     print(

@@ -129,8 +129,24 @@ class Section:
     pages: tuple[Page, ...]
 
 
+# Sensitive keys to redact from any log output or error messages.
+_SECRET_PATTERNS_LOG = re.compile(
+    r"(?:api[_\-]?key|access[_\-]?token|refresh[_\-]?token|password|"
+    r"secret(?:[_\-][a-z0-9]+)*|token(?:[_\-][a-z0-9]+)*)",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_log(message: str) -> str:
+    """Replace any secret-like values in log messages with [REDACTED]."""
+    # Mask env:// references and any bare secret-like tokens
+    sanitized = re.sub(r"env://\S+", "[REDACTED-ENV]", message)
+    sanitized = re.sub(r"[A-Za-z0-9]{20,}", "[REDACTED-TOKEN]", sanitized)
+    return sanitized
+
+
 def _fail(message: str) -> None:
-    raise ReadinessError(message)
+    raise ReadinessError(_sanitize_log(message))
 
 
 def _regular_file(path: Path, label: str) -> bytes:

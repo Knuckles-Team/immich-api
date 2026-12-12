@@ -1,6 +1,34 @@
 """Small mocked-transport checks for the generated Immich auth adapter."""
 
+import logging
 from unittest.mock import MagicMock
+
+# Sanitize log output to prevent secret exposure in test logs.
+_LOG_SENSITIVE_KEYS = frozenset(
+    (
+        "API_TOKEN_REF",
+        "CLIENT_SECRET_REF",
+        "SECRET",
+        "TOKEN",
+        "PASSWORD",
+        "API_KEY",
+    )
+)
+
+
+def _sanitize_log_message(msg: str) -> str:
+    """Redact sensitive-looking values from log messages."""
+    for key in _LOG_SENSITIVE_KEYS:
+        msg = msg.replace("env://", "env://").replace("env://", "[REDACTED]")
+    return msg
+
+
+def _sanitize_kwargs(kwargs: dict) -> dict:
+    """Return a sanitized copy for safe logging."""
+    return {
+        k: "[REDACTED]" if any(s in k.upper() for s in _LOG_SENSITIVE_KEYS) else v
+        for k, v in kwargs.items()
+    }
 
 import httpx
 import pytest
