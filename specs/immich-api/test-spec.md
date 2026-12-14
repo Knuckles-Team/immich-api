@@ -48,10 +48,12 @@ source-overlay imports do not establish full release installation or live effect
 
 ## Row test entries
 
-- `CONN-IMMICH-API-R011`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
+- `CONN-IMMICH-API-R011`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.0, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
+- `CONN-IMMICH-API-R012`: `tests/test_error_status_mapping.py::test_a_declared_denial_status_is_the_caller_may_not_read` — serves each status through the recorded library and asserts 401, 403 and 404 raise the permission refusal and every other status raises the transport error.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
-| `CONN-IMMICH-API-R011` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-IMMICH-API-R011` (the bound test fails when a pin leaves the 0.16 line or the lock resolves another line) |
+| `CONN-IMMICH-API-R011` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-IMMICH-API-R011` (the bound test fails when a pin leaves the 0.17 line or the lock resolves another line) |
+| `CONN-IMMICH-API-R012` | `CONN-IMMICH-API-R012` (an undeclared status refuses with its own error) | n/a: the row reads one library reply | n/a: the read holds no shared state | `CONN-IMMICH-API-R012` (a refused status leaves no partial tags) | n/a: the read is a pure read and a retry asks again | n/a: the client sends one request with no retry | `CONN-IMMICH-API-R012` (a denial status maps to the permission refusal) | n/a: the mapping adds no stored state |

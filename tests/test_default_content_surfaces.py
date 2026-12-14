@@ -134,7 +134,7 @@ def test_sdk_floor_supports_content_identity_and_current_pack_protocol() -> None
     sdk = [Requirement(value) for value in declared if value.startswith("scion-sdk")]
     assert sdk
     for requirement in sdk:
-        assert requirement.specifier.contains("0.16.0")
+        assert requirement.specifier.contains("0.17.0")
         assert not requirement.specifier.contains("0.6.9")
 
 
@@ -158,6 +158,7 @@ def test_sdk_owned_declaration_survives_resource_and_pack_capture() -> None:
         "connector": "immich",
         "sources": declared["sources"],
         "schema_mappings": connector_sources.SCHEMA_MAPPINGS,
+        "source_mappings": {},
         "resources": list(connector_sources.RESOURCES),
     }
     assert (

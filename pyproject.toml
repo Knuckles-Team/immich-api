@@ -14,7 +14,7 @@ dependencies = [
     "rfc3339-validator>=0.1.4,<0.2",
     "jsonschema>=4.26.0,<5",
     "regex>=2026.12.2",
-    "scion-sdk[mcp]>=0.16.0,<0.17",
+    "scion-sdk[mcp]>=0.17.0",
 ]
 [[project.authors]]
 name = "Repository Maintainers"
@@ -24,9 +24,9 @@ email = "maintainers@knuckles.team"
 text = "MIT"
 
 [project.optional-dependencies]
-mcp = [ "scion-sdk[mcp]>=0.16.0,<0.17",]
+mcp = [ "scion-sdk[mcp]>=0.17.0",]
 all = [
-    "scion-sdk[mcp]>=0.16.0,<0.17",
+    "scion-sdk[mcp]>=0.17.0",
 ]
 test = [
     "pytest-xdist>=3.8.0", "pytest", "pytest-asyncio", "pytest-cov",]

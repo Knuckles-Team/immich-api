@@ -57,3 +57,40 @@ An operator using any MCP client wants to confirm a destructive Immich write, so
 ### Assumptions
 
 - The shared connector SDK owns the elicitation and refusal behaviour; this connector only calls it.
+
+## Cross-connector use cases
+
+The photo library classes join with the classes other fleet connectors serve through the shared identities below. Each competency question joins this connector's classes with the classes served by at least two other fleet connectors.
+
+### CQ-1 Which library assets does the media server or the file store also hold?
+
+- Join keys: the asset identity and the media key of the content
+- OWL: ImmichAsset is a subclass of core:SourceRecord
+- SHACL: every asset names a UUID identity and an update time
+- UQL: SELECT ?a WHERE { ?a a imm:ImmichAsset }
+
+The join properties the ontology declares for this question:
+
+- `:immichAssetPeople` joins `:ImmichAsset` onto `:ImmichPersonRecord`.
+
+### CQ-2 Which people records of the library match the contacts of the directory and the address book?
+
+- Join keys: the person record identity
+- OWL: ImmichPersonRecord is a subclass of core:SourceRecord; no equivalence to a real person is inferred
+- SHACL: every person record names its identity
+- UQL: SELECT ?p WHERE { ?p a imm:ImmichPersonRecord }
+
+The join properties the ontology declares for this question:
+
+- `:immichAssetPeople` joins `:ImmichAsset` onto `:ImmichPersonRecord`.
+
+### CQ-3 Which albums group the assets that another library also names?
+
+- Join keys: the album identity and the asset identity
+- OWL: ImmichAlbum groups ImmichAsset
+- SHACL: every album names its owner scope
+- UQL: SELECT ?al ?a WHERE { ?al a imm:ImmichAlbum }
+
+The join properties the ontology declares for this question:
+
+- `:immichAssetPeople` joins `:ImmichAsset` onto `:ImmichPersonRecord`.
