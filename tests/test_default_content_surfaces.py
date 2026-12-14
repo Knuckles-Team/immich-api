@@ -134,7 +134,7 @@ def test_sdk_floor_supports_content_identity_and_current_pack_protocol() -> None
     sdk = [Requirement(value) for value in declared if value.startswith("scion-sdk")]
     assert sdk
     for requirement in sdk:
-        assert requirement.specifier.contains("0.17.0")
+        assert requirement.specifier.contains("0.17.1")
         assert not requirement.specifier.contains("0.6.9")
 
 
@@ -187,11 +187,11 @@ def test_sdk_owned_declaration_survives_resource_and_pack_capture() -> None:
         )
         return live, packed
 
-    # The served resource is the fully-normalised model dump (defaults filled).
-    normalised = load_declaration(PACKAGE).model_dump(mode="json")
+    # The served resource is the declaration as written (unset defaults left out),
+    # so it round-trips through the loader unchanged.
     for declaration in asyncio.run(capture()):
         for key in expected:
-            assert declaration[key] == normalised[key]
+            assert declaration[key] == expected[key]
 
 
 def test_declared_connector_preserves_the_production_tool_surface() -> None:

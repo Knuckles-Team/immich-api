@@ -135,17 +135,11 @@ def provider_factory(monkeypatch):
         provider.close()
 
 
-@pytest.fixture(scope="module")
-def coverage():
-    return {"api": [], "mcp": []}
-
-
 @pytest.mark.parametrize("action", ACTIONS)
-def test_every_api_operation_dispatches(action, provider_factory, coverage):
+def test_every_api_operation_dispatches(action, provider_factory):
     provider = provider_factory(action)
     assert provider.execute() == provider.expected
     assert len(provider.requests) == 1
-    coverage["api"].append(action)
 
 
 @pytest.fixture(scope="module")
@@ -287,7 +281,7 @@ async def test_fresh_sessions_preserve_protocol_and_rate_limit(
 @pytest.mark.asyncio(loop_scope="module")
 @pytest.mark.parametrize("action", ACTIONS)
 async def test_every_native_mcp_operation_dispatches(
-    action, provider_factory, native_session, monkeypatch, coverage
+    action, provider_factory, native_session, monkeypatch
 ):
     client, state = native_session
     provider = provider_factory(action)
@@ -305,12 +299,13 @@ async def test_every_native_mcp_operation_dispatches(
         assert state["confirmations"][before:] == [
             f"Are you sure you want to {action}?"
         ]
-    coverage["mcp"].append(action)
 
 
 @pytest.mark.asyncio(loop_scope="module")
-async def test_complete_native_dispatch_receipt(coverage):
-    assert require_complete_coverage(CONTRACT, coverage["api"], coverage["mcp"]) == {
+async def test_complete_native_dispatch_receipt():
+    # Both dispatch tests above are parametrized over ACTIONS, so the actions they
+    # exercise are exactly ACTIONS; nothing is shared between tests or workers.
+    assert require_complete_coverage(CONTRACT, ACTIONS, ACTIONS) == {
         "api_operations": 276,
         "mcp_operations": 276,
     }

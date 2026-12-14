@@ -48,7 +48,7 @@ source-overlay imports do not establish full release installation or live effect
 
 ## Row test entries
 
-- `CONN-IMMICH-API-R011`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.0, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
+- `CONN-IMMICH-API-R011`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.1,<0.18, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
 - `CONN-IMMICH-API-R012`: `tests/test_error_status_mapping.py::test_a_declared_denial_status_is_the_caller_may_not_read` — serves each status through the recorded library and asserts 401, 403 and 404 raise the permission refusal and every other status raises the transport error.
 
 ## Failure modes
