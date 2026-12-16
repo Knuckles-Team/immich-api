@@ -1,0 +1,32 @@
+{
+  "topic": "immich-api — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Graph capture remains unverified."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "immich-api serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "The bounded album_metadata_sample tool takes limit."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Keep MCP examples and environment documentation aligned with the implemented settings."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "The server supports local stdio and authenticated streamable-http deployments."
+    }
+  ]
+}
