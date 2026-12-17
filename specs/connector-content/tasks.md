@@ -6,3 +6,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 
 - [x] T001 [US1] CONN-IMMICH-API-CONNECTOR-CONTENT-R001 Default content.
 - [ ] T002 [US1] CONN-IMMICH-API-CONNECTOR-CONTENT-R001.1 Split the tool-use contracts into contiguous-run modules; the four tuples keep their order and content and the rendered `contracts.ttl` stays unchanged.
+- [ ] T003 [US1] CONN-IMMICH-API-CONNECTOR-CONTENT-R002 The connector declares what it provides to the core.
