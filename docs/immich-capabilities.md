@@ -18,7 +18,7 @@ when enabled, and are never automatically retried.
 The corresponding native MCP prompts contain the complete instructions; they do
 not depend on an undeclared meristem prompt-composition runtime. The SDK
 serves the skills, ontology, shapes and manifest as native MCP content. The
-specialist prompt performs health checks; `main_agent` chooses the narrowest
+specialist prompt performs health checks; `immich-operator` chooses the narrowest
 read capability. User intent still limits use even when a credential has broader
 permissions. The API-key introspection result must not be published wholesale.
 
