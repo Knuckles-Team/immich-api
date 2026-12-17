@@ -100,3 +100,28 @@ The join properties the ontology declares for this question:
 The join properties the ontology declares for this question:
 
 - `:immichAssetPeople` joins `:ImmichAsset` onto `:ImmichPersonRecord`.
+
+## Cross-connector use cases
+
+The Immich classes join with the classes other fleet connectors serve through the shared core classes their ontologies extend. Each competency question joins them with the classes of at least two other fleet connectors.
+
+### CQ-1 Which Immich albums and media libraries hold the same media that jellyfin-mcp and arr-mcp also list?
+
+- Join keys: the shared core classes `core:Album` and `core:MediaLibrary`; the album or library name that each connector reports
+- OWL: `ImmichAlbum` is a `core:Album` and `ImmichLibrary` is a `core:MediaLibrary`, the same classes the jellyfin-mcp and arr-mcp ontologies extend
+- SHACL: an album or library carries one name and one source identifier
+- UQL: SELECT ?a ?l WHERE { ?a a core:Album ; core:name ?n . ?l a core:MediaLibrary ; core:name ?n }
+
+### CQ-2 Which Immich assets are the same capture that archivebox-api stores as a web snapshot blob or audio-transcriber stores as a recording?
+
+- Join keys: the shared core class `core:AssetOccurrence` and the content digest of the stored bytes
+- OWL: `ImmichAsset` is a `core:AssetOccurrence`; archivebox-api and audio-transcriber hang their captures and recordings off the same class
+- SHACL: an asset occurrence carries one source identifier and one content digest; the connector never stores the bytes
+- UQL: SELECT ?a ?o WHERE { ?a a core:AssetOccurrence ; core:contentDigest ?d . ?o a core:AssetOccurrence ; core:contentDigest ?d }
+
+### CQ-3 Which Immich users are the same account that okta-agent and documentdb-mcp name as an identity user?
+
+- Join keys: the shared core class `core:IdentityUser` and the user's source identifier
+- OWL: `ImmichUser` is a `core:IdentityUser`, the class the okta-agent and documentdb-mcp ontologies also extend
+- SHACL: an identity user carries one source identifier
+- UQL: SELECT ?u ?v WHERE { ?u a core:IdentityUser . ?v a core:IdentityUser . FILTER(?u != ?v) }

@@ -10,6 +10,7 @@ Governing spec: [spec.md](spec.md).
 | T-004 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R004` | `tests/test_agent_rows.py` | The prompt `immich_asset_metadata` has exactly one row and the row names only tools the prompt holds. |
 | T-005 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `immich_person_record` has exactly one row and the row names only tools the prompt holds. |
 | T-006 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `immich_specialist` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R007` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
 
 ## Row test entries
 
@@ -25,3 +26,4 @@ Governing spec: [spec.md](spec.md).
 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R004` | n/a: the prompt takes no input | n/a: the prompt imports nothing | n/a: the prompt file is read only | n/a: the prompt is served whole or not at all | n/a: serving the prompt twice returns the same text | n/a: the prompt has no limit | n/a: the prompt grants no access beyond its tools | n/a: the prompt file is replaced with the package |
 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R005` | n/a: the prompt takes no input | n/a: the prompt imports nothing | n/a: the prompt file is read only | n/a: the prompt is served whole or not at all | n/a: serving the prompt twice returns the same text | n/a: the prompt has no limit | n/a: the prompt grants no access beyond its tools | n/a: the prompt file is replaced with the package |
 | `CONN-IMMICH-API-CONNECTOR-CONTENT-R006` | n/a: the prompt takes no input | n/a: the prompt imports nothing | n/a: the prompt file is read only | n/a: the prompt is served whole or not at all | n/a: serving the prompt twice returns the same text | n/a: the prompt has no limit | n/a: the prompt grants no access beyond its tools | n/a: the prompt file is replaced with the package |
+| `CONN-IMMICH-API-CONNECTOR-CONTENT-R007` | n/a: the declaration is authored code | n/a: it needs only the SDK | n/a: read once at start | n/a: built whole | n/a: deterministic | n/a: bounded | n/a: it gates certification only | n/a: older SDKs never import the module |
