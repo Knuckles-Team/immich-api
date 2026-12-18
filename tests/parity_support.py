@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from fastmcp import Client
 from scion_sdk.mcp.call_context import APPROVAL_META_KEY
+from scion_sdk.testing.approval import issue_approval
 
 from immich_api.mcp_server import build_server
 from immich_api.openapi_runtime import CONTRACT
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OVERLAY_SHA256 = "bdd58565bd0ffa7383373ea32425147c6bcb343f135ebc5541a67411e9b7708b"
 BUDGET_PATH = ROOT / "tests/fixtures/native-client-budget.json"
 BUDGET = json.loads(BUDGET_PATH.read_text())
+APPROVAL_CALLER = "system"
 TOOL_NAMES = sorted(
     {f"{domain}_operations" for domain in CONTRACT["domains"]}
     | {"album_metadata_sample"}
@@ -86,6 +88,15 @@ async def native_discovery(client, name):
     return receipt
 
 
+def approved_meta(name, arguments):
+    """The owner approval for exactly this call, issued by the SDK test verifier.
+
+    The caller's ``approval_verifier`` fixture installs the verifier; the gate
+    refuses a made-up reference.
+    """
+    return {APPROVAL_META_KEY: issue_approval(name, arguments, caller=APPROVAL_CALLER)}
+
+
 class DiscoveredClient:
     """Exercise FastMCP's actual proxy, preserving its confirmation round trips."""
 
@@ -94,7 +105,7 @@ class DiscoveredClient:
         self._pending = set()
 
     async def call_tool(self, name, arguments, **options):
-        options.setdefault("meta", {APPROVAL_META_KEY: "approval:1"})
+        options.setdefault("meta", approved_meta(name, arguments))
         task = asyncio.create_task(
             self.native.call_tool(
                 "call_tool", {"name": name, "arguments": arguments}, **options

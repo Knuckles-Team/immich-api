@@ -4,14 +4,12 @@ import asyncio
 import base64
 import json
 import os
-import shutil
 import socket
 import subprocess
 import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -36,6 +34,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair
 from scion_sdk.mcp.call_context import APPROVAL_META_KEY
+from scion_sdk.testing.approval import installed_approval_verifier
 
 from tests.operation_fixtures import CASES
 
@@ -46,7 +45,10 @@ pytestmark = [
 
 ISSUER = "https://idp.example.invalid/realms/homelab"
 AUDIENCE = "agent-services"
-APPROVED = {APPROVAL_META_KEY: "approval:1"}
+#: The key shared with the child server, so proofs issued here verify there.
+KEY = bytes.fromhex("11" * 32)
+ACTOR = "system"
+JWT_ACTOR = "arbora-service-account-id"
 ACTION = "createAlbum"
 CASE = CASES[ACTION]
 CALL_TIMEOUT = 60
@@ -134,9 +136,25 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def executable():
-    found = Path(sys.executable).parent / "immich-mcp"
-    return str(found) if found.exists() else shutil.which("immich-mcp") or ""
+def approved(arguments, actor=ACTOR):
+    """The owner approval for exactly this call, issued by the SDK's test verifier."""
+    with installed_approval_verifier(KEY) as verifier:
+        return {
+            APPROVAL_META_KEY: verifier.issue(
+                "albums_operations", arguments, caller=actor
+            )
+        }
+
+
+def command():
+    """The real server entry point, run under the SDK's approval test launcher."""
+    return [
+        sys.executable,
+        "-m",
+        "scion_sdk.testing.approval_launch",
+        KEY.hex(),
+        "immich_api.mcp_server:mcp_server",
+    ]
 
 
 def server_env(upstream):
@@ -164,7 +182,7 @@ class HttpServer:
         self.url = f"http://127.0.0.1:{port}/mcp"
         self.log = (log_dir / f"server-{port}.log").open("w+")
         self.proc = subprocess.Popen(
-            [executable(), *argv, "--port", str(port)],
+            [*command(), *argv, "--port", str(port)],
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=self.log,
@@ -212,17 +230,20 @@ async def accept(message, response_type, params, context):
     return response_type(confirmed=True) if response_type else None
 
 
-async def destructive_flow(open_client, upstream, *, elicits):
+async def destructive_flow(open_client, upstream, *, elicits, actor=ACTOR):
     kwargs = {"timeout": CALL_TIMEOUT}
     if elicits:
         kwargs["elicitation_handler"] = accept
     async with open_client(**kwargs) as client:
+        with pytest.raises(Exception, match="approval_required"):
+            await client.call_tool("albums_operations", CASE["arguments"])
+        assert not upstream.writes(), "an unapproved call must not reach upstream"
         if elicits:
             done = await client.call_tool(
                 "albums_operations",
                 CASE["arguments"],
                 raise_on_error=False,
-                meta=APPROVED,
+                meta=approved(CASE["arguments"], actor),
             )
             assert not done.is_error, done.content
             assert len(upstream.writes()) == 1
@@ -231,7 +252,7 @@ async def destructive_flow(open_client, upstream, *, elicits):
             "albums_operations",
             CASE["arguments"],
             raise_on_error=False,
-            meta=APPROVED,
+            meta=approved(CASE["arguments"], actor),
         )
         assert not refused.is_error, refused.content
         assert refused.structured_content["cancelled"] is True
@@ -243,7 +264,7 @@ async def destructive_flow(open_client, upstream, *, elicits):
             "albums_operations",
             {**CASE["arguments"], "confirm": True},
             raise_on_error=False,
-            meta=APPROVED,
+            meta=approved({**CASE["arguments"], "confirm": True}, actor),
         )
         assert not confirmed.is_error, confirmed.content
         assert confirmed.structured_content["status"] == CASE["result"]["status"]
@@ -256,8 +277,8 @@ async def destructive_flow(open_client, upstream, *, elicits):
 async def test_stdio_no_auth_destructive_call(upstream, elicits):
     def open_client(**kwargs):
         transport = StdioTransport(
-            command=executable(),
-            args=["--transport", "stdio"],
+            command=command()[0],
+            args=[*command()[1:], "--transport", "stdio"],
             env=server_env(upstream),
         )
         return Client(transport, **kwargs)
@@ -336,6 +357,7 @@ async def test_http_jwt_destructive_call(upstream, keys, tmp_path, elicits):
             lambda **kw: Client(StreamableHttpTransport(server.url, auth=token), **kw),
             upstream,
             elicits=elicits,
+            actor=JWT_ACTOR,
         )
     finally:
         server.stop()

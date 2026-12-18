@@ -153,7 +153,7 @@ def discovery():
 
 
 @pytest_asyncio.fixture(loop_scope="module", scope="module")
-async def shared_native_client(native_server):
+async def shared_native_client(native_server, module_approval_verifier):
     """One protocol session for the module; per-test state is swapped in below."""
     holder = {}
 
@@ -223,7 +223,7 @@ async def test_native_discovery_receipt(discovery):
 
 @pytest.mark.asyncio(loop_scope="module")
 async def test_pending_confirmation_cannot_reach_the_next_provider(
-    native_server, provider_factory, monkeypatch
+    native_server, provider_factory, monkeypatch, approval_verifier
 ):
     entered = asyncio.Event()
     release = asyncio.Event()
@@ -261,7 +261,7 @@ async def test_pending_confirmation_cannot_reach_the_next_provider(
 
 @pytest.mark.asyncio(loop_scope="module")
 async def test_fresh_sessions_preserve_protocol_and_rate_limit(
-    native_server, provider_factory, monkeypatch
+    native_server, provider_factory, monkeypatch, approval_verifier
 ):
     async def consent(message, response_type, params, context):
         return {"confirmed": True}
@@ -464,3 +464,15 @@ async def test_native_errors_are_single_attempt(
             raise_on_error=False,
         )
     assert len(provider.requests) == 1
+
+
+@pytest.mark.asyncio(loop_scope="module")
+async def test_native_write_without_approval_is_refused(
+    native_session, provider_factory, monkeypatch
+):
+    client, state = native_session
+    provider = provider_factory("createAlbum")
+    monkeypatch.setattr(auth, "_client", provider.client)
+    with pytest.raises(MCPError, match="approval_(required|verifier_unconfigured)"):
+        await client.call_tool("albums_operations", provider.arguments, meta={})
+    assert not provider.requests

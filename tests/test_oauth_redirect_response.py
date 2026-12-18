@@ -126,7 +126,7 @@ def test_unrelated_operation_still_rejects_307(redirect_provider):
 
 @pytest.mark.asyncio
 async def test_native_mcp_exposes_verified_redirect_data(
-    redirect_provider, monkeypatch
+    redirect_provider, monkeypatch, approval_verifier
 ):
     provider, requests = redirect_provider()
     monkeypatch.setattr(auth, "_client", provider)
@@ -139,7 +139,9 @@ async def test_native_mcp_exposes_verified_redirect_data(
 
 
 @pytest.mark.asyncio
-async def test_native_mcp_rejects_unrelated_redirect(redirect_provider, monkeypatch):
+async def test_native_mcp_rejects_unrelated_redirect(
+    redirect_provider, monkeypatch, approval_verifier
+):
     provider, requests = redirect_provider()
     monkeypatch.setattr(auth, "_client", provider)
     async with Client(bounded_server()) as native:

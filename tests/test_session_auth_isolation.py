@@ -119,7 +119,9 @@ def test_session_response_cannot_replace_configured_api_key(shared_provider, act
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("action", ["login", "finishOAuth"])
-async def test_native_callers_cannot_share_provider_session(shared_provider, action):
+async def test_native_callers_cannot_share_provider_session(
+    shared_provider, action, approval_verifier
+):
     confirmations = []
 
     async def consent(message, response_type, params, context):
