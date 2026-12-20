@@ -186,11 +186,13 @@ class OpenApiTool(Tool):
 
 
 def register_domain(mcp, domain, client_factory):
+    from .effect_declarations import TOOL_EFFECTS
+
     configure_discovery(mcp, setting("IMMICH_API_MCP_CLIENT_BUDGET"))
-    operations = [
-        CONTRACT["operations"][action] for action in CONTRACT["domains"][domain]
-    ]
-    read_only = all(operation["read_only"] for operation in operations)
+    # The served effect follows the declared mechanism, never the contract's
+    # read-only flag alone: a config or map facade is a declared destructive
+    # tool even though every operation it dispatches to is a GET.
+    read_only = TOOL_EFFECTS[f"{domain}_operations"] == "read"
     inputs, outputs = CONTRACT["schemas"][domain]
     mcp.add_tool(
         OpenApiTool(
