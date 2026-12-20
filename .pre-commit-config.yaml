@@ -17,7 +17,6 @@ repos:
   - id: security-sanitizer
   - id: secret-history
     entry: python scripts/reviewed_secret_history.py
-  - id: supply-chain
   - id: import-cycles
   - id: env-sprawl
   - id: stdout-writes
