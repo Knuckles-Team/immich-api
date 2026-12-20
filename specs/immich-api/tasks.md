@@ -23,3 +23,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T017 [US1] CONN-IMMICH-API-R010 Adopt scion-sdk 0.10.0 import paths. Size: S, 1 PR, 30 minutes.
 - [x] T018 [US1] CONN-IMMICH-API-R011 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
 - [x] T019 [US1] CONN-IMMICH-API-R012 Bind the declared denial statuses of the asset tag read and the refusal of every other status to a test.
+- [ ] T020 [US1] CONN-IMMICH-API-R013 Declare one explicit tool-to-effect enumeration for every served tool, serve destructive for every tool that dispatches to a mutating operation or cannot be closed, keep only provably clean reads read-only, and bind the enumeration and the closed-model drop to tests.
